@@ -1,0 +1,346 @@
+(() => {
+  "use strict";
+
+  const CHARS = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.:-?!'";
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = (s) => document.querySelector(s);
+
+  /* ---------- Time in Philadelphia ---------- */
+  function et(d = new Date()) {
+    const f = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/New_York", year: "numeric", month: "numeric", day: "numeric",
+      hour: "2-digit", minute: "2-digit", hour12: false,
+    });
+    const o = {};
+    for (const p of f.formatToParts(d)) o[p.type] = p.value;
+    return { y: +o.year, m: +o.month, d: +o.day, hh: o.hour === "24" ? "00" : o.hour, mm: o.minute };
+  }
+  const today = et();
+
+  function daysUntilSept21() {
+    const now = Date.UTC(today.y, today.m - 1, today.d);
+    let t = Date.UTC(today.y, 8, 21);
+    if (t < now) t = Date.UTC(today.y + 1, 8, 21);
+    return Math.round((t - now) / 864e5);
+  }
+  const d921 = daysUntilSept21();
+  const isXmasEve = today.m === 12 && today.d === 24;
+
+  /* ---------- Optional flap sound ---------- */
+  let audio = null, noise = null, soundOn = false, lastTick = 0;
+  function tick() {
+    if (!soundOn || !audio) return;
+    const t = audio.currentTime;
+    if (t - lastTick < 0.022) return;
+    lastTick = t;
+    const src = audio.createBufferSource();
+    src.buffer = noise;
+    const bp = audio.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 1800 + Math.random() * 1400;
+    bp.Q.value = 2.5;
+    const g = audio.createGain();
+    g.gain.value = 0.22;
+    src.connect(bp).connect(g).connect(audio.destination);
+    src.start();
+  }
+  $("#sound").addEventListener("click", (e) => {
+    if (!audio) {
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+      noise = audio.createBuffer(1, Math.floor(audio.sampleRate * 0.012), audio.sampleRate);
+      const ch = noise.getChannelData(0);
+      for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / ch.length, 5);
+    }
+    soundOn = !soundOn;
+    e.currentTarget.setAttribute("aria-pressed", String(soundOn));
+    e.currentTarget.textContent = soundOn ? "Sound: on" : "Sound: off";
+    if (soundOn) { audio.resume(); setLine(name, "SHAWN M. LEVIN", { scramble: true }); }
+  });
+
+  /* ---------- Split-flap lines ---------- */
+  function makeLine(parent, n) {
+    const el = document.createElement("span");
+    el.className = "line";
+    el.setAttribute("aria-hidden", "true");
+    const cells = [];
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement("span");
+      c.className = "cell";
+      c.textContent = " ";
+      el.appendChild(c);
+      cells.push(c);
+    }
+    parent.appendChild(el);
+    return { el, cells, cur: Array(n).fill(" "), timers: [] };
+  }
+
+  function show(cell, ch) {
+    cell.textContent = ch === " " ? " " : ch;
+    if (reduceMotion) return;
+    cell.classList.remove("flip");
+    void cell.offsetWidth;
+    cell.classList.add("flip");
+  }
+
+  function setLine(line, text, { delay = 0, align = "left", scramble = false } = {}) {
+    const n = line.cells.length;
+    text = String(text).toUpperCase();
+    if (align === "center") {
+      const pad = Math.max(0, Math.floor((n - text.length) / 2));
+      text = " ".repeat(pad) + text;
+    }
+    text = text.padEnd(n).slice(0, n);
+    line.timers.forEach(clearTimeout);
+    line.timers = [];
+    for (let i = 0; i < n; i++) {
+      const target = text[i];
+      const cell = line.cells[i];
+      if (reduceMotion) { show(cell, target); line.cur[i] = target; continue; }
+      if (line.cur[i] === target && !(scramble && target !== " ")) continue;
+      const steps = 3 + Math.floor(Math.random() * 8);
+      const start = delay + i * 28;
+      for (let s = 0; s <= steps; s++) {
+        line.timers.push(setTimeout(() => {
+          const ch = s === steps ? target : CHARS[1 + Math.floor(Math.random() * (CHARS.length - 1))];
+          show(cell, ch);
+          tick();
+          if (s === steps) line.cur[i] = target;
+        }, start + s * 62));
+      }
+    }
+  }
+
+  /* ---------- Header + clock ---------- */
+  const name = makeLine($("#name"), 14);
+  const clock = makeLine($("#clock"), 5);
+  setLine(name, "SHAWN M. LEVIN", { delay: 150 });
+  function updateClock() {
+    const t = et();
+    setLine(clock, `${t.hh}:${t.mm}`);
+  }
+  setTimeout(updateClock, 400);
+  setInterval(updateClock, 15000);
+
+  /* ---------- Departures ---------- */
+  const sept =
+    d921 === 0 ? "NOW BOARDING" : d921 === 1 ? "TOMORROW" : `IN ${d921} DAYS`;
+
+  const departures = [
+    { time: "09:21", dest: "ISITSEPTEMBER21ST.COM", track: "9", status: sept,
+      href: "https://isitseptember21st.com", label: "Is it September 21st?" },
+    { time: "12:24", dest: "NAKATOMI-PLAZA.COM", track: "30", status: isXmasEve ? "PARTY ON 30" : "NOW BOARDING",
+      href: "https://nakatomi-plaza.com", label: "Nakatomi Plaza" },
+    { time: "15:00", dest: "TABLEAU PUBLIC", track: "4", status: "NOW SHOWING",
+      href: "https://public.tableau.com/app/profile/shawn.m.levin/vizzes", label: "Tableau Public" },
+    { time: "17:00", dest: "LINKEDIN", track: "IN", status: "ON TIME",
+      href: "https://www.linkedin.com/in/shawnmlevin/", label: "LinkedIn" },
+    { time: "--:--", dest: "UNANNOUNCED", track: "--", status: "IN THE YARD",
+      label: "Unannounced. Something is being built." },
+  ];
+
+  const rowsEl = $("#rows");
+  departures.forEach((d, r) => {
+    const row = document.createElement(d.href ? "a" : "div");
+    row.className = "row" + (d.href ? "" : " dim");
+    row.setAttribute(d.href ? "aria-label" : "title", d.label);
+    if (d.href) row.href = d.href;
+    const cols = {};
+    for (const [key, n] of [["time", 5], ["dest", 21], ["track", 2], ["status", 12]]) {
+      const col = document.createElement("span");
+      col.className = `${key} c-${key}`;
+      row.appendChild(col);
+      cols[key] = makeLine(col, n);
+    }
+    rowsEl.appendChild(row);
+    const base = 700 + r * 380;
+    setLine(cols.time, d.time, { delay: base });
+    setLine(cols.dest, d.dest, { delay: base + 120 });
+    setLine(cols.track, d.track, { delay: base + 260 });
+    setLine(cols.status, d.status, { delay: base + 320 });
+
+    if (d.href) {
+      row.addEventListener("click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0 || reduceMotion) return;
+        e.preventDefault();
+        setLine(cols.status, "BOARDING");
+        setTimeout(() => { location.href = d.href; }, 700);
+      });
+    }
+  });
+  // Restore statuses if someone comes back with the browser's back button.
+  addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
+
+  /* ---------- Cell sizing ---------- */
+  function size() {
+    const board = $(".board");
+    const cs = getComputedStyle(board);
+    const inner = board.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 20;
+    const mobile = innerWidth <= 720;
+    const cw = mobile
+      ? Math.min(18, inner / (21 * 1.12))
+      : Math.min(24, inner / (40 * 1.12 + 3 * 0.9 + 0.4));
+    document.documentElement.style.setProperty("--cw", cw.toFixed(1) + "px");
+
+    const mainW = $("main").clientWidth - 40;
+    $("#name").style.setProperty("--cell", Math.min(cw * 1.6, mainW / (14 * 1.18)).toFixed(1) + "px");
+  }
+  size();
+  addEventListener("resize", size);
+
+  /* ---------- 30th Street concourse ---------- */
+  // A Philly soft pretzel: standing figure eight, twist across the middle, salted.
+  const LOOP = "M20 32 C9 28 6 5 20 5 C34 5 31 28 20 32 C8 36 4 61 20 61 C36 61 32 36 20 32 Z";
+  const pretzel = (c) => `<rect width="40" height="66" fill="transparent"/>
+    <path d="${LOOP}" fill="none" stroke="${c.edge}" stroke-width="12" stroke-linejoin="round"/>
+    <path d="${LOOP}" fill="none" stroke="${c.crust}" stroke-width="8.5" stroke-linejoin="round"/>
+    <path d="${LOOP}" fill="none" stroke="${c.shine}" stroke-opacity=".45" stroke-width="2.2" transform="translate(-1.2 -1)"/>
+    <path d="M8 27.5 Q20 29 32.5 37" fill="none" stroke="${c.edge}" stroke-width="10.5" stroke-linecap="round"/>
+    <path d="M8 27.5 Q20 29 32.5 37" fill="none" stroke="${c.crust}" stroke-width="7" stroke-linecap="round"/>
+    <path d="M9 26 Q20 27.4 31 34.5" fill="none" stroke="${c.shine}" stroke-opacity=".4" stroke-width="1.8" stroke-linecap="round"/>
+    <g fill="${c.salt}"><rect x="9" y="9" width="2.2" height="2" rx=".5"/><rect x="27" y="7" width="2.2" height="2" rx=".5"/><rect x="31" y="17" width="2" height="2" rx=".5"/>
+    <rect x="6.5" y="19" width="2" height="2" rx=".5"/><rect x="15" y="27" width="2.2" height="2" rx=".5"/><rect x="24" y="31" width="2" height="2" rx=".5"/>
+    <rect x="5" y="44" width="2.2" height="2" rx=".5"/><rect x="33" y="47" width="2.2" height="2" rx=".5"/><rect x="11" y="57" width="2" height="2" rx=".5"/>
+    <rect x="26" y="58" width="2.2" height="2" rx=".5"/><rect x="31.5" y="40" width="2" height="2" rx=".5"/></g>`;
+  const MUTED = { edge: "#2a170b", crust: "#7d4c24", shine: "#c99a5e", salt: "#d9cfba" };
+  const PZ_X = 1600 / 18 * 14.5, PZ_Y = 46; // where the first pretzel hides
+  function concourse() {
+    const G = "#b8975a";
+    let s = `<defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#24180d"/><stop offset=".55" stop-color="#140e08"/><stop offset="1" stop-color="#0a0806"/>
+      </linearGradient>
+      <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f6e2b4" stop-opacity=".34"/><stop offset="1" stop-color="#c9a36a" stop-opacity=".08"/>
+      </linearGradient>
+      <linearGradient id="shaft" x1="0" y1="0" x2=".6" y2="1">
+        <stop offset="0" stop-color="#ffe7b8" stop-opacity=".2"/><stop offset="1" stop-color="#ffe7b8" stop-opacity="0"/>
+      </linearGradient>
+      <radialGradient id="glow"><stop offset="0" stop-color="#ffcf80" stop-opacity=".5"/><stop offset="1" stop-color="#ffcf80" stop-opacity="0"/></radialGradient>
+      <symbol id="pz" viewBox="0 0 40 66">${pretzel(MUTED)}</symbol>
+    </defs>
+    <rect width="1600" height="1000" fill="url(#bg)"/>`;
+
+    // Coffered ceiling
+    [[0, 92, 18], [92, 70, 22], [162, 54, 26]].forEach(([y, h, n], r) => {
+      const w = 1600 / n;
+      for (let i = 0; i < n; i++) {
+        const x = i * w, cx = x + w / 2, cy = y + h / 2;
+        s += `<rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" fill="#3d1b12" fill-opacity=".55" stroke="${G}" stroke-opacity=".28"/>`;
+        s += `<rect x="${x + 12}" y="${y + 12}" width="${w - 24}" height="${h - 24}" fill="none" stroke="${G}" stroke-opacity=".15"/>`;
+        if (r === 0 && i === 14) {
+          // One rosette is not a rosette.
+          s += `<g class="pretzel" opacity=".72" transform="translate(${cx - 19} ${cy - 31.5}) scale(.95)">
+${pretzel(MUTED)}</g>`;
+        } else {
+          // Every rosette has a pretzel waiting behind it. Ripple outward from the first one.
+          const d = (Math.hypot(cx - PZ_X, cy - PZ_Y) / 1600 * 1.4).toFixed(2);
+          const k = (h - 20) / 66;
+          s += `<circle class="rosette" style="transition-delay:${d}s" cx="${cx}" cy="${cy}" r="${h * 0.12}" fill="${G}" fill-opacity=".2"/>`;
+          s += `<g transform="translate(${(cx - 20 * k).toFixed(1)} ${(cy - 33 * k).toFixed(1)}) scale(${k.toFixed(3)})"><use class="mini" href="#pz" width="40" height="66" style="transition-delay:${d}s"/></g>`;
+        }
+      }
+    });
+    s += `<rect x="0" y="216" width="1600" height="12" fill="#2a1d12"/><line x1="0" y1="228" x2="1600" y2="228" stroke="${G}" stroke-opacity=".4"/>`;
+
+    // Tall windows and the light that falls through them
+    for (const x of [310, 710, 1110]) {
+      s += `<polygon class="shaft" points="${x},300 ${x + 180},262 ${x + 760},1000 ${x + 200},1000" fill="url(#shaft)"/>`;
+    }
+    for (const x of [310, 710, 1110]) {
+      s += `<rect x="${x}" y="262" width="180" height="560" fill="url(#glass)" stroke="${G}" stroke-opacity=".3" stroke-width="3"/>`;
+      for (let i = 1; i < 4; i++) s += `<line x1="${x + i * 45}" y1="262" x2="${x + i * 45}" y2="822" stroke="#0d0a07" stroke-width="5"/>`;
+      for (let j = 1; j < 10; j++) s += `<line x1="${x}" y1="${262 + j * 56}" x2="${x + 180}" y2="${262 + j * 56}" stroke="#0d0a07" stroke-width="4"/>`;
+    }
+
+    // Columns
+    for (const cx of [140, 560, 1040, 1460]) {
+      const x = cx - 38;
+      s += `<rect x="${x - 8}" y="228" width="92" height="26" fill="#22180f" stroke="${G}" stroke-opacity=".25"/>`;
+      s += `<rect x="${x}" y="254" width="76" height="640" fill="#1a130c" stroke="${G}" stroke-opacity=".14"/>`;
+      for (let k = 1; k < 6; k++) s += `<line x1="${x + k * 12.6}" y1="262" x2="${x + k * 12.6}" y2="886" stroke="#000" stroke-opacity=".35" stroke-width="2"/>`;
+    }
+
+    // Chandeliers
+    for (const cx of [510, 1090]) {
+      s += `<circle cx="${cx}" cy="330" r="120" fill="url(#glow)"/>`;
+      s += `<line x1="${cx}" y1="228" x2="${cx}" y2="300" stroke="${G}" stroke-opacity=".45" stroke-width="2"/>`;
+      s += `<path d="M${cx - 36} 300 h72 l-12 34 h-48 z M${cx - 22} 334 h44 l-8 22 h-28 z" fill="#4a361f" stroke="${G}" stroke-opacity=".55"/>`;
+      for (let k = -2; k <= 2; k++) s += `<circle cx="${cx + k * 14}" cy="306" r="2.6" fill="#ffe2a8" fill-opacity=".9"/>`;
+    }
+
+    // Floor
+    s += `<rect x="0" y="894" width="1600" height="106" fill="#0c0906"/>`;
+    for (let x = -1600; x <= 3200; x += 200) s += `<line x1="800" y1="894" x2="${x}" y2="1000" stroke="${G}" stroke-opacity=".06"/>`;
+
+    $("#concourse").innerHTML = s;
+
+    let pretzeled = false;
+    // Any pretzel tile puts the ceiling back once it has turned.
+    $("#concourse").addEventListener("click", (e) => {
+      if (pretzeled && e.target.closest(".mini")) { pretzeled = false; $("#concourse").classList.remove("pretzeled"); }
+    });
+    $("#concourse .pretzel").addEventListener("click", () => {
+      pretzeled = !pretzeled;
+      $("#concourse").classList.toggle("pretzeled", pretzeled);
+      if (!pretzeled) return;
+      salt();
+    });
+  }
+  /* ---------- Salt from the ceiling ---------- */
+  function salt() {
+    if (reduceMotion || document.getElementById("salt")) return;
+    const cv = document.createElement("canvas");
+    cv.id = "salt";
+    document.body.appendChild(cv);
+    const ctx = cv.getContext("2d");
+    const dpr = devicePixelRatio || 1;
+    let W, H;
+    const fit = () => {
+      W = innerWidth; H = innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    fit();
+    addEventListener("resize", fit);
+    const grains = [];
+    const POUR = 3200;                       // ms of pouring
+    const rate = 260 * Math.max(.5, W / 1000); // grains per second
+    const t0 = performance.now();
+    let last = t0, owed = 0;
+    function frame(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const t = now - t0;
+      if (t < POUR) {
+        owed += rate * dt * (1 - t / POUR * 0.6);
+        for (; owed >= 1; owed--) {
+          grains.push({
+            x: Math.random() * W, y: -6 - Math.random() * 30,
+            vx: (Math.random() - 0.5) * 24, vy: 30 + Math.random() * 90,
+            s: 1.6 + Math.random() * 2.6, r: Math.random() * 3, vr: (Math.random() - 0.5) * 8,
+            a: 0.65 + Math.random() * 0.35,
+          });
+        }
+      }
+      ctx.clearRect(0, 0, W, H);
+      for (let i = grains.length - 1; i >= 0; i--) {
+        const g = grains[i];
+        g.vy = Math.min(g.vy + 260 * dt, 460);
+        g.x += g.vx * dt; g.y += g.vy * dt; g.r += g.vr * dt;
+        if (g.y > H + 10) { grains.splice(i, 1); continue; }
+        ctx.save();
+        ctx.translate(g.x, g.y); ctx.rotate(g.r);
+        ctx.fillStyle = `rgba(251,246,234,${g.a})`;
+        ctx.fillRect(-g.s / 2, -g.s / 2, g.s, g.s * 0.8);
+        ctx.restore();
+      }
+      if (t < POUR || grains.length) requestAnimationFrame(frame);
+      else { removeEventListener("resize", fit); cv.remove(); }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  concourse();
+
+  $("#year").textContent = today.y;
+})();

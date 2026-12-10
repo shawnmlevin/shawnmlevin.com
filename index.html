@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shawn M. Levin</title>
+<meta name="description" content="Shawn M. Levin. Departures are irregular.">
+<meta property="og:title" content="Shawn M. Levin">
+<meta property="og:description" content="Departures are irregular.">
+<meta property="og:url" content="https://shawnmlevin.com">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;600&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg id="concourse" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1600 1000"></svg>
+<div class="vignette" aria-hidden="true"></div>
+
+<main>
+  <header class="sign">
+    <h1 class="name" id="name" aria-label="Shawn M. Levin"></h1>
+  </header>
+
+  <section class="board" aria-label="Departures">
+    <div class="board-head">
+      <span class="deco">Departures</span>
+      <span class="clock-wrap"><span class="clock-label">Eastern</span><span id="clock" class="clock"></span></span>
+    </div>
+    <div class="labels" aria-hidden="true">
+      <span class="c-time">Time</span><span class="c-dest">Destination</span><span class="c-track">Track</span><span class="c-status">Status</span>
+    </div>
+    <div id="rows"></div>
+  </section>
+
+  <section class="lower">
+    <div class="info">
+      <h2 class="deco">Information</h2>
+      <p>Shawn Levin sorts and organizes things for a living and builds curiosities in the far corners of the internet for fun.</p>
+      <p>Based in Philadelphia, more or less.</p>
+    </div>
+    <div class="obsessions">
+      <h2 class="deco">Current Obsessions</h2>
+      <!-- Edit freely: one <li> per obsession. Swap the link, the label, or both. -->
+      <ul>
+        <li><span class="cat">Music</span><a href="https://open.spotify.com/album/0Unhg884FzoZhVWyrMvtAG" target="_blank" rel="noopener">Animals, Pink Floyd</a></li>
+        <li><span class="cat">Book</span><a href="https://austinkleon.com/dont-call-it-art/" target="_blank" rel="noopener">Don't Call It Art, Austin Kleon</a></li>
+        <li><span class="cat">TV Show</span><a href="https://www.hulu.com/series/the-handmaids-tale-565d8976-9d26-4e63-866c-40f8a137ce5f" target="_blank" rel="noopener">The Handmaid's Tale</a></li>
+        <li><span class="cat">App</span><a href="https://www.duolingo.com" target="_blank" rel="noopener">Duolingo</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <span>&copy; <span id="year"></span> Shawn M. Levin</span>
+  </footer>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

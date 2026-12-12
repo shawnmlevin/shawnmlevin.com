@@ -25,6 +25,9 @@
   }
   const d921 = daysUntilSept21();
   const isXmasEve = today.m === 12 && today.d === 24;
+  // Thanksgiving: fourth Thursday of November.
+  const tgDay = 22 + ((4 - new Date(Date.UTC(today.y, 10, 1)).getUTCDay() + 7) % 7);
+  const isThanksgivingWeek = today.m === 11 && today.d >= tgDay - 3 && today.d <= tgDay;
 
   /* ---------- Optional flap sound ---------- */
   let audio = null, noise = null, soundOn = false, lastTick = 0;
@@ -128,11 +131,13 @@
   const departures = [
     { time: "09:21", dest: "ISITSEPTEMBER21ST.COM", track: "9", status: sept,
       href: "https://isitseptember21st.com", label: "Is it September 21st?" },
+    { time: "11:25", dest: "HOMEFORTHANKSGIVING.COM", track: "25", status: isThanksgivingWeek ? "NOW BOARDING" : "DELAYED",
+      href: "https://homeforthanksgiving.com", label: "Home for Thanksgiving" },
     { time: "12:24", dest: "NAKATOMI-PLAZA.COM", track: "30", status: isXmasEve ? "PARTY ON 30" : "NOW BOARDING",
       href: "https://nakatomi-plaza.com", label: "Nakatomi Plaza" },
-    { time: "15:00", dest: "TABLEAU PUBLIC", track: "4", status: "NOW SHOWING",
+    { time: "15:00", dest: "TABLEAU PUBLIC", track: "", status: "NOW SHOWING",
       href: "https://public.tableau.com/app/profile/shawn.m.levin/vizzes", label: "Tableau Public" },
-    { time: "17:00", dest: "LINKEDIN", track: "IN", status: "ON TIME",
+    { time: "17:00", dest: "LINKEDIN", track: "", status: "ON TIME",
       href: "https://www.linkedin.com/in/shawnmlevin/", label: "LinkedIn" },
     { time: "--:--", dest: "UNANNOUNCED", track: "--", status: "IN THE YARD",
       label: "Unannounced. Something is being built." },
@@ -145,7 +150,7 @@
     row.setAttribute(d.href ? "aria-label" : "title", d.label);
     if (d.href) row.href = d.href;
     const cols = {};
-    for (const [key, n] of [["time", 5], ["dest", 21], ["track", 2], ["status", 12]]) {
+    for (const [key, n] of [["time", 5], ["dest", 23], ["track", 2], ["status", 12]]) {
       const col = document.createElement("span");
       col.className = `${key} c-${key}`;
       row.appendChild(col);
@@ -177,8 +182,8 @@
     const inner = board.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 20;
     const mobile = innerWidth <= 720;
     const cw = mobile
-      ? Math.min(18, inner / (21 * 1.12))
-      : Math.min(24, inner / (40 * 1.12 + 3 * 0.9 + 0.4));
+      ? Math.min(18, inner / (23 * 1.12))
+      : Math.min(24, inner / (42 * 1.12 + 3 * 0.9 + 0.4));
     document.documentElement.style.setProperty("--cw", cw.toFixed(1) + "px");
 
     const mainW = $("main").clientWidth - 40;
@@ -202,7 +207,7 @@
     <rect x="5" y="44" width="2.2" height="2" rx=".5"/><rect x="33" y="47" width="2.2" height="2" rx=".5"/><rect x="11" y="57" width="2" height="2" rx=".5"/>
     <rect x="26" y="58" width="2.2" height="2" rx=".5"/><rect x="31.5" y="40" width="2" height="2" rx=".5"/></g>`;
   const MUTED = { edge: "#2a170b", crust: "#7d4c24", shine: "#c99a5e", salt: "#d9cfba" };
-  const PZ_X = 1600 / 18 * 14.5, PZ_Y = 46; // where the first pretzel hides
+  const PZ_X = 1600 / 24 * 19.5, PZ_Y = 30; // where the first pretzel hides
   function concourse() {
     const G = "#b8975a";
     let s = `<defs>
@@ -210,62 +215,66 @@
         <stop offset="0" stop-color="#24180d"/><stop offset=".55" stop-color="#140e08"/><stop offset="1" stop-color="#0a0806"/>
       </linearGradient>
       <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#f6e2b4" stop-opacity=".34"/><stop offset="1" stop-color="#c9a36a" stop-opacity=".08"/>
+        <stop offset="0" stop-color="#f6e2b4" stop-opacity=".46"/><stop offset="1" stop-color="#c9a36a" stop-opacity=".12"/>
       </linearGradient>
       <linearGradient id="shaft" x1="0" y1="0" x2=".6" y2="1">
-        <stop offset="0" stop-color="#ffe7b8" stop-opacity=".2"/><stop offset="1" stop-color="#ffe7b8" stop-opacity="0"/>
+        <stop offset="0" stop-color="#ffe7b8" stop-opacity=".24"/><stop offset="1" stop-color="#ffe7b8" stop-opacity="0"/>
       </linearGradient>
       <radialGradient id="glow"><stop offset="0" stop-color="#ffcf80" stop-opacity=".5"/><stop offset="1" stop-color="#ffcf80" stop-opacity="0"/></radialGradient>
       <symbol id="pz" viewBox="0 0 40 66">${pretzel(MUTED)}</symbol>
     </defs>
     <rect width="1600" height="1000" fill="url(#bg)"/>`;
 
-    // Coffered ceiling
-    [[0, 92, 18], [92, 70, 22], [162, 54, 26]].forEach(([y, h, n], r) => {
+    // Coffered ceiling: a shallow band so the windows get the room
+    const CEIL = 108;
+    [[0, 60, 24], [60, 48, 30]].forEach(([y, h, n], r) => {
       const w = 1600 / n;
       for (let i = 0; i < n; i++) {
         const x = i * w, cx = x + w / 2, cy = y + h / 2;
-        s += `<rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" fill="#3d1b12" fill-opacity=".55" stroke="${G}" stroke-opacity=".28"/>`;
-        s += `<rect x="${x + 12}" y="${y + 12}" width="${w - 24}" height="${h - 24}" fill="none" stroke="${G}" stroke-opacity=".15"/>`;
-        if (r === 0 && i === 14) {
+        s += `<rect x="${x + 3}" y="${y + 3}" width="${w - 6}" height="${h - 6}" fill="#3d1b12" fill-opacity=".55" stroke="${G}" stroke-opacity=".28"/>`;
+        s += `<rect x="${x + 9}" y="${y + 9}" width="${w - 18}" height="${h - 18}" fill="none" stroke="${G}" stroke-opacity=".15"/>`;
+        if (r === 0 && i === 19) {
           // One rosette is not a rosette.
-          s += `<g class="pretzel" opacity=".72" transform="translate(${cx - 19} ${cy - 31.5}) scale(.95)">
+          const k = (h - 12) / 66;
+          s += `<g class="pretzel" opacity=".72" transform="translate(${(cx - 20 * k).toFixed(1)} ${(cy - 33 * k).toFixed(1)}) scale(${k.toFixed(3)})">
 ${pretzel(MUTED)}</g>`;
         } else {
           // Every rosette has a pretzel waiting behind it. Ripple outward from the first one.
           const d = (Math.hypot(cx - PZ_X, cy - PZ_Y) / 1600 * 1.4).toFixed(2);
-          const k = (h - 20) / 66;
+          const k = (h - 14) / 66;
           s += `<circle class="rosette" style="transition-delay:${d}s" cx="${cx}" cy="${cy}" r="${h * 0.12}" fill="${G}" fill-opacity=".2"/>`;
           s += `<g transform="translate(${(cx - 20 * k).toFixed(1)} ${(cy - 33 * k).toFixed(1)}) scale(${k.toFixed(3)})"><use class="mini" href="#pz" width="40" height="66" style="transition-delay:${d}s"/></g>`;
         }
       }
     });
-    s += `<rect x="0" y="216" width="1600" height="12" fill="#2a1d12"/><line x1="0" y1="228" x2="1600" y2="228" stroke="${G}" stroke-opacity=".4"/>`;
+    s += `<rect x="0" y="${CEIL}" width="1600" height="10" fill="#2a1d12"/><line x1="0" y1="${CEIL + 10}" x2="1600" y2="${CEIL + 10}" stroke="${G}" stroke-opacity=".4"/>`;
 
-    // Tall windows and the light that falls through them
-    for (const x of [310, 710, 1110]) {
-      s += `<polygon class="shaft" points="${x},300 ${x + 180},262 ${x + 760},1000 ${x + 200},1000" fill="url(#shaft)"/>`;
+    // Tall windows, run nearly floor to ceiling. The outer pair sits clear of the board.
+    const WIN = [20, 310, 710, 1110, 1400], WT = CEIL + 22, WB = 884, WW = 180;
+    for (const x of WIN) {
+      s += `<polygon class="shaft" points="${x},${WT + 40} ${x + WW},${WT} ${x + 760},1000 ${x + 200},1000" fill="url(#shaft)"/>`;
     }
-    for (const x of [310, 710, 1110]) {
-      s += `<rect x="${x}" y="262" width="180" height="560" fill="url(#glass)" stroke="${G}" stroke-opacity=".3" stroke-width="3"/>`;
-      for (let i = 1; i < 4; i++) s += `<line x1="${x + i * 45}" y1="262" x2="${x + i * 45}" y2="822" stroke="#0d0a07" stroke-width="5"/>`;
-      for (let j = 1; j < 10; j++) s += `<line x1="${x}" y1="${262 + j * 56}" x2="${x + 180}" y2="${262 + j * 56}" stroke="#0d0a07" stroke-width="4"/>`;
+    for (const x of WIN) {
+      s += `<rect x="${x}" y="${WT}" width="${WW}" height="${WB - WT}" fill="url(#glass)" stroke="${G}" stroke-opacity=".35" stroke-width="3"/>`;
+      for (let i = 1; i < 4; i++) s += `<line x1="${x + i * 45}" y1="${WT}" x2="${x + i * 45}" y2="${WB}" stroke="#0d0a07" stroke-width="5"/>`;
+      for (let yy = WT + 58; yy < WB; yy += 58) s += `<line x1="${x}" y1="${yy}" x2="${x + WW}" y2="${yy}" stroke="#0d0a07" stroke-width="4"/>`;
     }
 
-    // Columns
-    for (const cx of [140, 560, 1040, 1460]) {
+    // Columns between the windows
+    for (const cx of [255, 600, 1000, 1345]) {
       const x = cx - 38;
-      s += `<rect x="${x - 8}" y="228" width="92" height="26" fill="#22180f" stroke="${G}" stroke-opacity=".25"/>`;
-      s += `<rect x="${x}" y="254" width="76" height="640" fill="#1a130c" stroke="${G}" stroke-opacity=".14"/>`;
-      for (let k = 1; k < 6; k++) s += `<line x1="${x + k * 12.6}" y1="262" x2="${x + k * 12.6}" y2="886" stroke="#000" stroke-opacity=".35" stroke-width="2"/>`;
+      s += `<rect x="${x - 8}" y="${CEIL + 10}" width="92" height="24" fill="#22180f" stroke="${G}" stroke-opacity=".25"/>`;
+      s += `<rect x="${x}" y="${CEIL + 34}" width="76" height="${894 - CEIL - 34}" fill="#1a130c" stroke="${G}" stroke-opacity=".14"/>`;
+      for (let k = 1; k < 6; k++) s += `<line x1="${x + k * 12.6}" y1="${CEIL + 40}" x2="${x + k * 12.6}" y2="886" stroke="#000" stroke-opacity=".35" stroke-width="2"/>`;
     }
 
     // Chandeliers
     for (const cx of [510, 1090]) {
-      s += `<circle cx="${cx}" cy="330" r="120" fill="url(#glow)"/>`;
-      s += `<line x1="${cx}" y1="228" x2="${cx}" y2="300" stroke="${G}" stroke-opacity=".45" stroke-width="2"/>`;
-      s += `<path d="M${cx - 36} 300 h72 l-12 34 h-48 z M${cx - 22} 334 h44 l-8 22 h-28 z" fill="#4a361f" stroke="${G}" stroke-opacity=".55"/>`;
-      for (let k = -2; k <= 2; k++) s += `<circle cx="${cx + k * 14}" cy="306" r="2.6" fill="#ffe2a8" fill-opacity=".9"/>`;
+      const cy = CEIL + 70;
+      s += `<circle cx="${cx}" cy="${cy + 30}" r="120" fill="url(#glow)"/>`;
+      s += `<line x1="${cx}" y1="${CEIL + 10}" x2="${cx}" y2="${cy}" stroke="${G}" stroke-opacity=".45" stroke-width="2"/>`;
+      s += `<path d="M${cx - 36} ${cy} h72 l-12 34 h-48 z M${cx - 22} ${cy + 34} h44 l-8 22 h-28 z" fill="#4a361f" stroke="${G}" stroke-opacity=".55"/>`;
+      for (let k = -2; k <= 2; k++) s += `<circle cx="${cx + k * 14}" cy="${cy + 6}" r="2.6" fill="#ffe2a8" fill-opacity=".9"/>`;
     }
 
     // Floor

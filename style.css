@@ -42,7 +42,7 @@ body {
 .vignette {
   position: fixed; inset: 0; z-index: 1; pointer-events: none;
   background:
-    radial-gradient(ellipse at 50% 45%, rgba(10,8,6,.1) 0%, rgba(10,8,6,.55) 65%, rgba(10,8,6,.85) 100%);
+    radial-gradient(ellipse at 50% 45%, rgba(10,8,6,.15) 0%, rgba(10,8,6,.4) 70%, rgba(10,8,6,.62) 100%);
 }
 
 main {
@@ -127,7 +127,7 @@ main > * { pointer-events: auto; }
 }
 .labels span { display: block; }
 .c-time  { width: calc(var(--cw) * 1.12 * 5); }
-.c-dest  { width: calc(var(--cw) * 1.12 * 21); }
+.c-dest  { width: calc(var(--cw) * 1.12 * 23); }
 .c-track { width: max(calc(var(--cw) * 1.12 * 2), 52px); }
 .c-status{ width: calc(var(--cw) * 1.12 * 12); }
 

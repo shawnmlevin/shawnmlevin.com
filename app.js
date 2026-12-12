@@ -5,6 +5,16 @@
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (s) => document.querySelector(s);
 
+  // GoatCounter events (no cookies; each counted once per page visit)
+  const tracked = new Set();
+  const track = (name) => {
+    if (tracked.has(name)) return;
+    tracked.add(name);
+    const send = () => window.goatcounter && window.goatcounter.count &&
+      window.goatcounter.count({ path: name, title: name, event: true });
+    if (window.goatcounter && window.goatcounter.count) send(); else setTimeout(send, 1500);
+  };
+
   /* ---------- Time in Philadelphia ---------- */
   function et(d = new Date()) {
     const f = new Intl.DateTimeFormat("en-US", {
@@ -25,8 +35,10 @@
   }
   const d921 = daysUntilSept21();
   const isXmasEve = today.m === 12 && today.d === 24;
-  // Thanksgiving: fourth Thursday of November.
-  const tgDay = 22 + ((4 - new Date(Date.UTC(today.y, 10, 1)).getUTCDay() + 7) % 7);
+  // Thanksgiving: fourth Thursday of November. Show the next one; roll over the day after.
+  const thanksgiving = (y) => 22 + ((4 - new Date(Date.UTC(y, 10, 1)).getUTCDay() + 7) % 7);
+  let tgDay = thanksgiving(today.y);
+  if (today.m === 12 || (today.m === 11 && today.d > tgDay)) tgDay = thanksgiving(today.y + 1);
   const isThanksgivingWeek = today.m === 11 && today.d >= tgDay - 3 && today.d <= tgDay;
 
   /* ---------- Optional flap sound ---------- */
@@ -131,7 +143,7 @@
   const departures = [
     { time: "09:21", dest: "ISITSEPTEMBER21ST.COM", track: "9", status: sept,
       href: "https://isitseptember21st.com", label: "Is it September 21st?" },
-    { time: "11:25", dest: "HOMEFORTHANKSGIVING.COM", track: "25", status: isThanksgivingWeek ? "NOW BOARDING" : "DELAYED",
+    { time: `11:${tgDay}`, dest: "HOMEFORTHANKSGIVING.COM", track: String(tgDay), status: isThanksgivingWeek ? "NOW BOARDING" : "DELAYED",
       href: "https://homeforthanksgiving.com", label: "Home for Thanksgiving" },
     { time: "12:24", dest: "NAKATOMI-PLAZA.COM", track: "30", status: isXmasEve ? "PARTY ON 30" : "NOW BOARDING",
       href: "https://nakatomi-plaza.com", label: "Nakatomi Plaza" },
@@ -165,6 +177,7 @@
 
     if (d.href) {
       row.addEventListener("click", (e) => {
+        track("board-" + d.dest.toLowerCase());
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0 || reduceMotion) return;
         e.preventDefault();
         setLine(cols.status, "BOARDING");
@@ -292,6 +305,7 @@ ${pretzel(MUTED)}</g>`;
       pretzeled = !pretzeled;
       $("#concourse").classList.toggle("pretzeled", pretzeled);
       if (!pretzeled) return;
+      track("pretzel");
       salt();
     });
   }
@@ -350,6 +364,9 @@ ${pretzel(MUTED)}</g>`;
   }
 
   concourse();
+
+  document.querySelectorAll(".obsessions a").forEach((a) =>
+    a.addEventListener("click", () => track("obsession-" + a.closest("li").querySelector(".cat").textContent.toLowerCase().replace(/\s+/g, "-"))));
 
   $("#year").textContent = today.y;
 })();

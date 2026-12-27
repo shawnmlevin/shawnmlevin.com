@@ -21,7 +21,48 @@ body {
   overflow-x: hidden;
 }
 
+/* ---------- Scenes: app.js sets data-scene from the sun over Philadelphia ---------- */
+:root {                                   /* evening, and the default */
+  --wall-0: #24180d; --wall-1: #140e08; --wall-2: #0a0806;
+  --glass-0: rgba(246,226,180,.46); --glass-1: rgba(201,163,106,.12);
+  --shaft: rgba(255,231,184,.24); --reflect: rgba(246,226,180,.05);
+  --coffer: rgba(61,27,18,.55); --trim: #2a1d12;
+  --column: #1a130c; --capital: #22180f; --mullion: #0d0a07; --floor: #0c0906;
+  --shade: #4a361f; --lamp: .5; --bulb: .9; --lit: 0; --vignette: 1;
+  --foot: rgba(241,236,224,.5);
+}
+:root[data-scene="day"] {
+  --wall-0: #8f7758; --wall-1: #7a664c; --wall-2: #5c4c39;
+  --glass-0: rgba(255,255,255,.1); --glass-1: rgba(255,255,255,.02);
+  --shaft: rgba(214,238,255,.3); --reflect: rgba(120,196,255,.5);
+  --coffer: rgba(150,52,30,.85); --trim: #7d6340;
+  --column: #a58c69; --capital: #b59a72; --mullion: #3b3226; --floor: #6b5a45;
+  --shade: #8b7048; --lamp: 0; --bulb: .25; --lit: 0; --vignette: .14;
+  --foot: #fff;
+}
+:root[data-scene="night"] {
+  --wall-0: #2b1c10; --wall-1: #1a120c; --wall-2: #0d0a0a;
+  --glass-0: rgba(120,150,220,.05); --glass-1: rgba(255,200,120,.05);
+  --shaft: rgba(150,175,235,.05); --reflect: rgba(255,196,110,.2);
+  --coffer: rgba(92,38,20,.75); --trim: #6b4a22;
+  --column: #2a1c10; --capital: #4a321a; --mullion: #120c08; --floor: #140d08;
+  --shade: #ffcf7d; --lamp: 1; --bulb: 1; --lit: 1; --vignette: .7;
+  --foot: rgba(241,236,224,.6);
+}
+
 /* ---------- 30th Street concourse backdrop ---------- */
+#concourse .t, .vignette {                /* scenes melt into each other */
+  transition: fill 4s ease, stroke 4s ease, stop-color 4s ease, opacity 4s ease;
+}
+#concourse .sky { opacity: 0; }
+[data-scene="day"] #concourse .sky.day, [data-scene="night"] #concourse .sky.night { opacity: 1; }
+#concourse .mullion { stroke: var(--mullion); }
+#concourse .shade { fill: var(--shade); }
+#concourse .lamp { opacity: var(--lamp); }
+#concourse .bulb { opacity: var(--bulb); }
+#concourse .lit { opacity: var(--lit); }
+#concourse .clouds { animation: drift 90s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translateX(-26px); } to { transform: translateX(34px); } }
 #concourse {
   position: fixed; inset: 0; width: 100%; height: 100%;
   z-index: 0;
@@ -41,6 +82,7 @@ body {
 @keyframes breathe { from { opacity: .55; } to { opacity: 1; } }
 .vignette {
   position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  opacity: var(--vignette);
   background:
     radial-gradient(ellipse at 50% 45%, rgba(10,8,6,.15) 0%, rgba(10,8,6,.4) 70%, rgba(10,8,6,.62) 100%);
 }
@@ -191,10 +233,11 @@ footer {
   display: flex; justify-content: space-between; align-items: center;
   margin-top: 26px;
   font-size: 11px; letter-spacing: .25em; text-transform: uppercase;
-  color: rgba(241,236,224,.35);
+  color: var(--foot);
+  text-shadow: 0 1px 3px rgba(0,0,0,.7);
 }
 #sound {
-  background: none; border: 1px solid #3a342b; color: rgba(241,236,224,.55);
+  background: rgba(12,12,13,.72); border: 1px solid #3a342b; color: rgba(241,236,224,.75);
   font: inherit; letter-spacing: inherit; text-transform: inherit;
   padding: 7px 12px; border-radius: 3px; cursor: pointer;
 }
@@ -224,5 +267,6 @@ footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cell.flip { animation: none; }
+  .cell.flip, #concourse .clouds, #concourse .shaft { animation: none; }
+  #concourse .t, .vignette { transition: none; }
 }

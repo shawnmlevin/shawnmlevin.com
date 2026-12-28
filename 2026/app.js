@@ -94,7 +94,7 @@ function stats(m, s) {
   }
   const monthly = monthTotals(m, s);
   const bm = monthly.indexOf(Math.max(...monthly));
-  const perfect = m.type === "binary" && s.every(Boolean); // no "best month" when every day counts
+  const perfect = m.type === "binary" && s.every((v) => v == null || v); // no "best month" when every recorded day counts
   if (m.type !== "measure" && m.id !== "vitals" && !perfect) out.push({ v: MONTHS[bm], l: `Best month (${fmt(monthly[bm])})` });
   return out;
 }

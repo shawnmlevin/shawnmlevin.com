@@ -1,0 +1,107 @@
+:root {
+  /* Dark only — the page is designed for a dark surface. */
+  color-scheme: dark;
+  --page: #0b0b0b;
+  --surface: #161616;
+  --raised: #242424;
+  --ink: #efefef;
+  --ink-2: #9c9c9c;
+  --grid: #2a2a2a;
+  --axis: #474747;
+  --empty: #222222;
+  --border: rgba(255, 255, 255, 0.08);
+  --mind: #338ced;
+  --movement: #e76624;
+  --health: #00a888;
+  --life: #9887ef;
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { margin: 0; overflow-x: clip; background: var(--page); color: var(--ink); font: 16px/1.5 var(--font); }
+
+.hero { max-width: 980px; margin: 0 auto; padding: 88px 24px 40px; position: relative; }
+.hero::before { content: ""; position: absolute; inset: -40px 0 auto; height: 340px; z-index: -1; pointer-events: none;
+  background: radial-gradient(40% 60% at 15% 40%, color-mix(in srgb, var(--mind) 18%, transparent), transparent 70%),
+              radial-gradient(35% 55% at 55% 30%, color-mix(in srgb, var(--life) 14%, transparent), transparent 70%),
+              radial-gradient(30% 50% at 85% 50%, color-mix(in srgb, var(--health) 12%, transparent), transparent 70%); }
+.eyebrow { margin: 0; font-weight: 600; color: var(--ink-2); letter-spacing: .08em; }
+.hero h1 { margin: 4px 0 8px; font-size: clamp(40px, 7vw, 72px); line-height: 1; letter-spacing: -.02em; }
+.lede { margin: 0; font-size: 19px; color: var(--ink-2); max-width: 36em; }
+.sample-note { display: inline-block; margin: 20px 0 0; padding: 6px 12px; border-radius: 999px;
+  border: 1px dashed var(--axis); color: var(--ink-2); font-size: 14px; }
+
+/* Sticky toolbar: jump links left, global view switch right */
+.toolbar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--page) 88%, transparent);
+  backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+.toolbar-inner { max-width: 980px; margin: 0 auto; padding: 12px 24px; display: flex; gap: 16px;
+  align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.jump { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+.jump a { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+  color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 500; }
+.jump a:hover, .jump a[aria-current="true"] { background: var(--surface); box-shadow: 0 0 0 1px var(--border); }
+.swatch { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+.views { display: flex; background: var(--surface); border-radius: 10px; padding: 3px; box-shadow: 0 0 0 1px var(--border); }
+.views button { font: inherit; font-size: 14px; border: 0; background: none; color: var(--ink-2);
+  padding: 6px 12px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+.views button:hover { color: var(--ink); }
+.views button[aria-checked="true"] { background: var(--ink); color: var(--surface); }
+
+/* Sections & cards */
+main { max-width: 980px; margin: 0 auto; padding: 8px 24px 40px; }
+.section { padding-top: 40px; }
+.section-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+.section-head h2 { margin: 0; font-size: 28px; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
+.section-head h2 .swatch { width: 14px; height: 14px; }
+.section-head p { margin: 0; color: var(--ink-2); }
+
+.card { background: var(--surface); border-radius: 16px; box-shadow: 0 0 0 1px var(--border);
+  padding: 24px; margin-bottom: 16px; }
+.card-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.card h3 { margin: 0; font-size: 19px; }
+.meta { margin: 2px 0 0; font-size: 13px; color: var(--ink-2); }
+.card select { font: inherit; font-size: 13px; color: var(--ink); background: var(--page); border: 1px solid var(--border);
+  border-radius: 8px; padding: 5px 8px; cursor: pointer; }
+
+.stats { display: flex; gap: 40px; margin: 20px 0 16px; flex-wrap: wrap; }
+.stat .v { font-size: 34px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em; }
+.stat .v small { font-size: 15px; font-weight: 500; color: var(--ink-2); margin-left: 4px; }
+.stat .l { font-size: 13px; color: var(--ink-2); }
+.stat:not(:first-child) .v { font-size: 22px; padding-top: 10px; }
+
+.chart { width: 100%; overflow-x: auto; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart text { fill: var(--ink-2); font: 11px var(--font); font-variant-numeric: tabular-nums; }
+.chart .cell { rx: 2.5px; }
+.chart .hit { fill: transparent; }
+.chart [data-tip]:hover { stroke: var(--ink); stroke-width: 1.5px; }
+.chart .hit[data-tip]:hover { stroke: none; }
+
+.months { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px 20px; }
+.months .m-name { font-size: 12px; color: var(--ink-2); margin-bottom: 4px; }
+@media (max-width: 760px) { .months { grid-template-columns: repeat(3, 1fr); } .stats { gap: 24px; } }
+@media (max-width: 620px) {
+  .toolbar-inner { padding: 8px 12px; }
+  .views { overflow-x: auto; max-width: 100%; }
+  .card { padding: 18px; }
+  .card-head { flex-direction: column; }
+}
+
+.legend { display: flex; align-items: center; gap: 4px; justify-content: flex-end; margin-top: 10px;
+  font-size: 12px; color: var(--ink-2); }
+.legend i { width: 11px; height: 11px; border-radius: 2.5px; display: inline-block; }
+
+details.table { margin-top: 12px; font-size: 13px; color: var(--ink-2); }
+details.table summary { cursor: pointer; width: max-content; }
+details.table table { border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+details.table td, details.table th { padding: 3px 18px 3px 0; text-align: left; border-bottom: 1px solid var(--grid); }
+details.table td:last-child, details.table th:last-child { text-align: right; color: var(--ink); }
+
+.tip { position: fixed; pointer-events: none; z-index: 20; background: var(--raised); color: var(--ink);
+  box-shadow: 0 0 0 1px var(--border), 0 8px 24px rgba(0, 0, 0, .5);
+  font-size: 13px; padding: 6px 10px; border-radius: 8px; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); }
+.tip b { font-weight: 600; }
+
+.foot { max-width: 980px; margin: 0 auto; padding: 24px 24px 64px; color: var(--ink-2); font-size: 14px; }

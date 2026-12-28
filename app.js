@@ -177,6 +177,8 @@
       href: "https://homeforthanksgiving.com", label: "Home for Thanksgiving" },
     { time: "12:24", dest: "NAKATOMI-PLAZA.COM", track: "30", status: isXmasEve ? "PARTY ON 30" : "NOW BOARDING",
       href: "https://nakatomi-plaza.com", label: "Nakatomi Plaza" },
+    { time: "12:31", dest: "MY YEAR IN GRAPHS", track: "26", status: "ARRIVED",
+      href: "/2026/", label: "My Year in Graphs, 2026" },
     { time: "15:00", dest: "TABLEAU PUBLIC", track: "", status: "NOW SHOWING",
       href: "https://public.tableau.com/app/profile/shawn.m.levin/vizzes", label: "Tableau Public" },
     { time: "17:00", dest: "LINKEDIN", track: "", status: "ON TIME",

@@ -251,7 +251,7 @@
     <rect x="6.5" y="19" width="2" height="2" rx=".5"/><rect x="15" y="27" width="2.2" height="2" rx=".5"/><rect x="24" y="31" width="2" height="2" rx=".5"/>
     <rect x="5" y="44" width="2.2" height="2" rx=".5"/><rect x="33" y="47" width="2.2" height="2" rx=".5"/><rect x="11" y="57" width="2" height="2" rx=".5"/>
     <rect x="26" y="58" width="2.2" height="2" rx=".5"/><rect x="31.5" y="40" width="2" height="2" rx=".5"/></g>`;
-  const MUTED = { edge: "#2a170b", crust: "#7d4c24", shine: "#c99a5e", salt: "#d9cfba" };
+  const MUTED = { edge: "#3b1d10", crust: "#a9743a", shine: "#ecd09a", salt: "#f3e8cf" };
   // A real photo of the concourse, looking west (credit in the footer), graded three ways: img/station-*.jpg.
   // Red centres of its ceiling tiles, in photo pixels: x, y, width, height.
   const TILES = [[940,4,23,9],[1025,5,24,11],[1110,6,25,13],[1357,14,25,13],[438,42,24,14],[614,48,14,12],[690,49,24,14],[772,52,23,15],[854,54,21,14],[934,56,22,14],[1015,59,23,14],[1094,61,22,14],[1327,67,24,12],[461,93,24,13],[539,96,18,12],[620,98,24,12],[699,100,23,12],[776,102,21,12],[853,104,21,12],[930,105,21,12],[1006,107,21,12],[1081,109,22,12],[1155,111,23,12],[1301,115,20,12],[482,140,21,9],[632,143,22,10],[707,145,21,10],[780,147,20,10],[853,148,19,10],[925,151,19,9],[997,152,20,10],[1068,154,20,10],[1139,155,21,10],[1209,157,20,9],[1278,158,18,9],[501,181,21,9],[573,183,18,8],[644,184,20,9],[714,186,18,8],[784,188,18,8],[853,189,18,9],[921,191,18,8],[989,192,19,8],[1057,193,20,8],[1125,195,18,8],[1191,196,18,7],[1257,197,17,7],[720,223,18,7],[786,224,18,7],[853,226,16,7],[918,227,17,7],[1111,230,17,7],[1175,231,17,7]];
@@ -283,22 +283,24 @@
 
   function concourse() {
     const [sx, sy] = TILES[SECRET];
-    const place = ([x, y, w, h], k) => { // a pretzel sitting in a tile, about k tile-centres tall
-      const H = Math.max(h, w * .5) * k, W = H * 40 / 66;
-      return `x="${(x - W / 2).toFixed(1)}" y="${(y - H / 2).toFixed(1)}" width="${W.toFixed(1)}" height="${H.toFixed(1)}"`;
+    // Lay a pretzel on its side inside a tile, leaning with the ceiling toward its vanishing point.
+    const lay = ([x, y, w, h], k) => {
+      const lean = (843 - x) / (950 - y), sx = w * k / 66, sy = h * k / 40;
+      return `matrix(${sx.toFixed(3)} 0 ${(lean * sy).toFixed(3)} ${sy.toFixed(3)} ${x} ${y})`;
     };
+    const PZ = `href="#pz" x="-33" y="-20" width="66" height="40"`;
     // The photo is 1920 x 1440; it sits slightly enlarged so the board covers the far wall.
-    let s = `<defs><symbol id="pz" viewBox="0 0 40 66">${pretzel(MUTED)}</symbol></defs>
+    let s = `<defs><symbol id="pz" viewBox="0 0 66 40"><g transform="matrix(0 1 -1 0 66 0)">${pretzel(MUTED)}</g></symbol></defs>
       <g transform="translate(-64 0) scale(.9)">
       ${SCENES.map((n) => `<image class="photo ${n}" width="1920" height="1440"/>`).join("")}`;
     TILES.forEach((t, i) => {
       if (i === SECRET) return;
       // Every tile has a pretzel waiting behind it. Ripple outward from the first one.
       const d = (Math.hypot(t[0] - sx, t[1] - sy) / 1920 * 1.6).toFixed(2);
-      s += `<use class="mini" href="#pz" ${place(t, 2.5)} style="transition-delay:${d}s"/>`;
+      s += `<g transform="${lay(t, 1.75)}"><use class="mini" ${PZ} style="transition-delay:${d}s"/></g>`;
     });
     // One tile is not a tile.
-    s += `<g class="pretzel"><rect x="${sx - 26}" y="${sy - 20}" width="52" height="40" fill="transparent"/><use href="#pz" ${place(TILES[SECRET], 2.5)}/></g></g>`;
+    s += `<g class="pretzel"><rect x="${sx - 26}" y="${sy - 20}" width="52" height="40" fill="transparent"/><g transform="${lay(TILES[SECRET], 1.75)}"><use ${PZ}/></g></g></g>`;
 
     $("#concourse").innerHTML = s;
     showPhoto();

@@ -35,7 +35,7 @@ body {
 #concourse .photo.on { opacity: 1; }
 #concourse:not(.settled) .photo { transition-duration: .8s; }          /* the first photo arrives quickly */
 #concourse .pretzel { pointer-events: auto; cursor: pointer; opacity: .9; }
-#concourse .pretzel, #concourse .mini { filter: var(--pz) drop-shadow(0 1px 1.5px rgba(0,0,0,.7)); }
+#concourse .pretzel, #concourse .mini { filter: var(--pz) drop-shadow(0 1px 1px rgba(0,0,0,.55)); }
 #concourse .mini {
   opacity: 0; pointer-events: none;
   transform: scale(.2) rotate(-35deg);

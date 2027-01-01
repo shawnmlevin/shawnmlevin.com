@@ -26,8 +26,7 @@ body { margin: 0; overflow-x: clip; background: var(--page); color: var(--ink); 
   background: radial-gradient(40% 60% at 15% 40%, color-mix(in srgb, var(--mind) 18%, transparent), transparent 70%),
               radial-gradient(35% 55% at 55% 30%, color-mix(in srgb, var(--life) 14%, transparent), transparent 70%),
               radial-gradient(30% 50% at 85% 50%, color-mix(in srgb, var(--health) 12%, transparent), transparent 70%); }
-.eyebrow { margin: 0; font-weight: 600; color: var(--ink-2); letter-spacing: .08em; }
-.hero h1 { margin: 4px 0 8px; font-size: clamp(40px, 7vw, 72px); line-height: 1; letter-spacing: -.02em; }
+.hero h1 { margin: 0 0 8px; font-size: clamp(40px, 7vw, 72px); line-height: 1; letter-spacing: -.02em; }
 .lede { margin: 0; font-size: 19px; color: var(--ink-2); max-width: 36em; }
 .sample-note { display: inline-block; margin: 20px 0 0; padding: 6px 12px; border-radius: 999px;
   border: 1px dashed var(--axis); color: var(--ink-2); font-size: 14px; }
